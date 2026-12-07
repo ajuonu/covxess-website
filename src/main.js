@@ -367,7 +367,7 @@ function initPWA() {
       navigator.serviceWorker.register(WP ? WP.sw : 'sw.js', WP ? { scope: WP.home } : undefined).catch(() => {});
     }
   } catch (e) { /* sandboxed preview */ }
-  let deferred = null; const btn = $('#install-btn');
+  let deferred = null; const btn = $('#install-btn'); if (!btn) return;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
   btn.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; btn.hidden = true; });
 }

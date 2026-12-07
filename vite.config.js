@@ -13,7 +13,7 @@ const markSVG = (cls) => {
 
 // Multi-page site. Shared header, footer and head tags live in partials/ and are
 // stitched into each page at build time with <!--@include name-->.
-const PAGES = ['index', 'about', 'chairman', 'group', 'consulting', 'technologies', 'kodex3', 'foundation', 'services', 'industries', 'work', 'contact'];
+const PAGES = ['index', 'about', 'history', 'advantages', 'methodology', 'partners', 'chairman', 'group', 'consulting', 'technologies', 'kodex3', 'foundation', 'services', 'industries', 'work', 'contact'];
 
 function includes() {
   const load = (name) => readFileSync(resolve(__dirname, 'partials', name + '.html'), 'utf8');

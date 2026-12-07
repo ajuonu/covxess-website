@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(sys.argv[1]).resolve()
 OUT = Path(sys.argv[2]).resolve()
 
-PAGES = ['index', 'about', 'chairman', 'group', 'consulting', 'technologies', 'kodex3',
+PAGES = ['index', 'about', 'history', 'advantages', 'methodology', 'partners', 'chairman', 'group', 'consulting', 'technologies', 'kodex3',
          'foundation', 'services', 'industries', 'work', 'contact']
 
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}

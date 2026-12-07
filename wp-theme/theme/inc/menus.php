@@ -72,7 +72,15 @@ function cx_default_menus() {
 	);
 	return array(
 		'primary'        => array(
-			array( 'about', 'About', '', array( array( 'about', 'About CovXess Group', 'Our story, values and offices' ), array( 'chairman', "From the Chairman's Desk", 'A message from our Chairman' ) ) ),
+			array( 'about', 'About', '', array(
+				array( 'about', 'About CovXess Group', 'Vision, mission, purpose and values' ),
+				array( 'history', 'Our History', 'Our story and transformation agenda' ),
+				array( 'advantages', 'Our Unique Advantages', 'Why institutions choose us' ),
+				array( 'methodology', 'Our Methodology', 'One framework across the group' ),
+				array( 'partners', 'Our Partners', 'Strategic and technology partners' ),
+				array( 'chairman', "From the Chairman's Desk", 'A message from our Chairman' ),
+				array( 'contact', 'Contact Us', 'Offices, phone and enquiry form' ),
+			) ),
 			array( 'group', 'The Group', '', array_map( function ( $x ) { return array( $x[0], $x[1], $x[2] ); }, $g ) ),
 			array( 'services', 'Services' ),
 			array( 'industries', 'Industries' ),
@@ -81,7 +89,7 @@ function cx_default_menus() {
 		),
 		'mobile'         => array(
 			array( 'index', 'Home' ),
-			array( 'about', 'About', '', array( array( 'chairman', "From the Chairman's Desk" ) ) ),
+			array( 'about', 'About', '', array( array( 'history', 'Our History' ), array( 'advantages', 'Unique Advantages' ), array( 'methodology', 'Methodology' ), array( 'partners', 'Partners' ), array( 'chairman', "Chairman's Desk" ), array( 'contact', 'Contact Us' ) ) ),
 			array( 'group', 'The Group', '', array_map( function ( $x ) { return array( $x[0], $x[3] ); }, $g ) ),
 			array( 'services', 'Services' ),
 			array( 'industries', 'Industries' ),
@@ -92,6 +100,10 @@ function cx_default_menus() {
 		'footer_group'   => array_map( function ( $x ) { return array( $x[0], 'kodex3' === $x[0] ? 'Kodex3 Hub' : $x[1] ); }, $g ),
 		'footer_explore' => array(
 			array( 'about', 'About us' ),
+			array( 'history', 'Our history' ),
+			array( 'advantages', 'Unique advantages' ),
+			array( 'methodology', 'Our methodology' ),
+			array( 'partners', 'Our partners' ),
 			array( 'chairman', "From the Chairman's Desk" ),
 			array( 'services', 'Services' ),
 			array( 'industries', 'Industries' ),

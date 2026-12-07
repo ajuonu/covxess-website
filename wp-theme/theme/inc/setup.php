@@ -42,10 +42,16 @@ function cx_install() {
 	}
 
 	// Menus, unless the site already has them.
-	$locs = get_theme_mod( 'nav_menu_locations', array() );
+	$locs   = get_theme_mod( 'nav_menu_locations', array() );
+	$legacy = array();
 	$names = array( 'primary' => 'Main menu', 'mobile' => 'Phone menu', 'footer_group' => 'The Group', 'footer_explore' => 'Explore' );
 	foreach ( cx_default_menus() as $loc => $items ) {
 		if ( ! empty( $locs[ $loc ] ) && wp_get_nav_menu_object( $locs[ $loc ] ) ) {
+			// Sites set up by theme 1.0 didn't record which menus the theme made: go by the name it gave them.
+			$auto = get_option( 'cx_auto_menus', null );
+			if ( null === $auto && wp_get_nav_menu_object( $locs[ $loc ] )->name === $names[ $loc ] ) {
+				$legacy[ $loc ] = (int) $locs[ $loc ];
+			}
 			continue;
 		}
 		$menu = wp_get_nav_menu_object( $names[ $loc ] );
@@ -76,7 +82,83 @@ function cx_install() {
 		$locs[ $loc ] = $mid;
 	}
 	set_theme_mod( 'nav_menu_locations', $locs );
+	if ( ! empty( $legacy ) ) {
+		update_option( 'cx_auto_menus', array_merge( $legacy, get_option( 'cx_auto_menus', array() ) ) );
+	}
+	cx_sync_menus( $ids, $ins );
+	update_option( 'cx_version', CX_VERSION );
 	flush_rewrite_rules();
 }
 
+/**
+ * Menus the theme built itself get any pages a later theme version adds.
+ * Nothing is removed or renamed, and menus someone made themselves are left alone.
+ */
+function cx_sync_menus( $ids, $ins ) {
+	$auto = get_option( 'cx_auto_menus', array() );
+	$defs = cx_default_menus();
+	foreach ( $auto as $loc => $mid ) {
+		if ( empty( $defs[ $loc ] ) || ! wp_get_nav_menu_object( $mid ) ) {
+			continue;
+		}
+		$items = wp_get_nav_menu_items( $mid, array( 'post_status' => 'any' ) );
+		$have  = array(); // "parentPageId:pageId" => menu item id
+		$byid  = array();
+		foreach ( (array) $items as $it ) {
+			$byid[ $it->ID ] = (int) $it->object_id;
+		}
+		foreach ( (array) $items as $it ) {
+			$parent_page = $it->menu_item_parent ? ( $byid[ $it->menu_item_parent ] ?? 0 ) : 0;
+			$have[ $parent_page . ':' . (int) $it->object_id ] = $it->ID;
+		}
+		$pid = function ( $slug ) use ( $ids, $ins ) {
+			return 'insights' === $slug ? $ins : ( $ids[ $slug ] ?? 0 );
+		};
+		$add = function ( $d, $parent_item, $parent_page ) use ( $mid, $pid, &$have ) {
+			$page = $pid( $d[0] );
+			$key  = $parent_page . ':' . $page;
+			if ( ! $page || isset( $have[ $key ] ) ) {
+				return $have[ $key ] ?? 0;
+			}
+			$id = wp_update_nav_menu_item( $mid, 0, array(
+				'menu-item-title'       => $d[1],
+				'menu-item-object'      => 'page',
+				'menu-item-object-id'   => $page,
+				'menu-item-type'        => 'post_type',
+				'menu-item-status'      => 'publish',
+				'menu-item-description' => $d[2] ?? '',
+				'menu-item-parent-id'   => $parent_item,
+			) );
+			return $have[ $key ] = is_wp_error( $id ) ? 0 : $id;
+		};
+		$order = array();
+		foreach ( $defs[ $loc ] as $d ) {
+			$top     = $add( $d, 0, 0 );
+			$order[] = $top;
+			foreach ( $d[3] ?? array() as $k ) {
+				if ( $top ) {
+					$order[] = $add( $k, $top, $pid( $d[0] ) );
+				}
+			}
+		}
+		// Put the theme's items back in the intended order; anything else keeps its place after them.
+		$n = 0;
+		foreach ( array_filter( $order ) as $item ) {
+			wp_update_post( array( 'ID' => $item, 'menu_order' => ++$n ) );
+		}
+		foreach ( (array) wp_get_nav_menu_items( $mid, array( 'post_status' => 'any' ) ) as $it ) {
+			if ( ! in_array( $it->ID, $order, true ) ) {
+				wp_update_post( array( 'ID' => $it->ID, 'menu_order' => ++$n ) );
+			}
+		}
+	}
+}
+
 add_action( 'after_switch_theme', 'cx_install' );
+
+// A newer theme version adds its new pages and menu items once, on the next dashboard visit.
+add_action( 'admin_init', function () {
+	if ( get_option( 'cx_version' ) !== CX_VERSION && current_user_can( 'edit_theme_options' ) ) {
+		cx_install();
+	}
+} );

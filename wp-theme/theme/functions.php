@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CX_VERSION', '1.0.0' );
+define( 'CX_VERSION', '1.1.0' );
 define( 'CX_DIR', get_template_directory() );
 
 require CX_DIR . '/inc/fields.php';
