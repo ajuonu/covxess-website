@@ -271,7 +271,7 @@ export function mountScenes(root = document) {
       img.referrerPolicy = 'no-referrer';
       img.onload = () => el.classList.add('has-photo');
       img.onerror = () => img.remove();
-      try { img.src = `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=1600&q=70`; } catch (e) { /* blocked */ }
+      try { img.src = /^(https?:)?\/\//.test(photo) || photo.startsWith('/') ? photo : `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=1600&q=70`; } catch (e) { /* blocked */ }
       art.after(img);
     }
   });
