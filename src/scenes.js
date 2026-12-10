@@ -230,6 +230,30 @@ const S = {
     </svg>`;
   },
 
+  /* Farm at dusk: crop rows running to the horizon, a smart farmhouse with a GIS drone, cattle grazing */
+  farm(id) {
+    const r = rng(71);
+    let rows = '';
+    for (let i = 0; i < 22; i++) { const x = -400 + i * 110; rows += `<path d="M800 600 L${x} 900" stroke="${i % 2 ? '#1a0708' : '#2a0a0a'}" stroke-width="${18 + i % 3 * 6}" />`; }
+    let plants = '';
+    for (let i = 0; i < 70; i++) { const t = r(), lane = Math.floor(r() * 22), x0 = -400 + lane * 110, y = 610 + t * 290, x = 800 + (x0 - 800) * ((y - 600) / 300), s = .4 + t * 1.3; plants += `<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})"><path d="M0 0 C-4 -18 -16 -26 -22 -30 M0 0 C4 -20 16 -28 22 -32 M0 0 L0 -36" stroke="#0a0a0a" stroke-width="5" fill="none" stroke-linecap="round"/></g>`; }
+    let cows = '';
+    for (let i = 0; i < 5; i++) { const x = 160 + i * 95 + (r() - .5) * 30, y = 622 + r() * 10, d = i % 2 ? -1 : 1; cows += `<g transform="translate(${f(x)} ${f(y)}) scale(${d} 1)" fill="#070707"><path d="M-30 -24 C-30 -38 26 -40 30 -26 L40 -30 C48 -28 50 -18 44 -14 L34 -16 L30 0 L24 0 L22 -12 L-18 -12 L-20 0 L-26 0 Z"/><path d="M40 -30 l4 -8 M46 -28 l6 -6" stroke="#070707" stroke-width="3"/></g>`; }
+    return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${DEFS(id)}
+      <linearGradient id="${id}-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0202"/><stop offset=".5" stop-color="#4a0708"/><stop offset=".66" stop-color="#C4251A"/><stop offset=".7" stop-color="#3a0606"/></linearGradient>
+      <rect width="1600" height="900" fill="url(#${id}-dusk)"/>
+      <g class="sun"><circle cx="560" cy="590" r="300" fill="url(#${id}-glow)"/><circle cx="560" cy="590" r="120" fill="#FF6A3D" opacity=".85"/></g>
+      <path d="M0 590 C260 560 520 600 800 585 C1080 570 1340 595 1600 580 L1600 900 L0 900 Z" fill="#120405"/>
+      ${rows}${plants}
+      <g transform="translate(1130 600)"><rect x="-120" y="-120" width="240" height="122" fill="#0b0b0c"/><path d="M-140 -118 L0 -200 L140 -118 Z" fill="#141415"/><rect x="-26" y="-60" width="52" height="62" fill="#1d0405"/><rect class="win" x="-92" y="-90" width="36" height="28" fill="#FFB38A"/><rect class="win" x="56" y="-90" width="36" height="28" fill="#FFB38A" style="animation-delay:2s"/>
+        <g transform="translate(-60 -190) skewX(-22)"><rect width="96" height="44" fill="#141c2a" stroke="#3a4258" stroke-width="2"/><rect class="glint" width="18" height="44" fill="#fff" opacity="0"/></g>
+        <path d="M170 0 L170 -230 M150 -230 L190 -230" stroke="#0b0b0c" stroke-width="6"/><circle cx="170" cy="-236" r="6" fill="#FF2A1A" class="blink"/></g>
+      <g class="float"><g transform="translate(900 330)"><rect x="-26" y="-6" width="52" height="12" rx="6" fill="#0b0b0c"/><path d="M-40 -10 h28 M12 -10 h28" stroke="#0b0b0c" stroke-width="4"/><circle cx="0" cy="8" r="4" fill="#FF2A1A"/><path d="M0 12 L-120 260 L120 260 Z" fill="#FF2A1A" opacity=".08"/></g></g>
+      <g>${cows}</g>
+      <rect y="700" width="1600" height="200" fill="url(#${id}-fade)"/>
+    </svg>`;
+  },
+
   /* Delivery dashboards floating in space */
   dash(id) {
     const r = rng(9);

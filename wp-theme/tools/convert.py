@@ -19,7 +19,7 @@ ROOT = Path(sys.argv[1]).resolve()
 OUT = Path(sys.argv[2]).resolve()
 
 PAGES = ['index', 'about', 'history', 'advantages', 'methodology', 'partners', 'chairman', 'group', 'consulting', 'technologies', 'kodex3',
-         'foundation', 'services', 'industries', 'work', 'contact']
+         'foundation', 'farms', 'services', 'services-technology', 'services-business', 'services-consulting', 'services-capacity', 'services-agriculture', 'services-health', 'services-social', 'industries', 'work', 'contact']
 
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 INLINE_OK = {'em', 'b', 'strong', 'br', 'a', 'small', 'sup', 'sub', 'i'}

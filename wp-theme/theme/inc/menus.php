@@ -69,6 +69,16 @@ function cx_default_menus() {
 		array( 'technologies', 'CovXess Technologies', 'Software, hardware, platforms', 'Technologies' ),
 		array( 'kodex3', 'Kodex3 Hub', 'Skills, bootcamps, careers', 'Kodex3' ),
 		array( 'foundation', 'Andrew & Celine Foundation', 'Women, youth, communities', 'Foundation' ),
+		array( 'farms', 'CovXess Farms', 'Agribusiness, livestock, agritech', 'Farms' ),
+	);
+	$sv = array(
+		array( 'services-technology', 'Technology & Digital Transformation', 'Software, hardware, data, AI, cloud, security', 'Technology & Digital Transformation' ),
+		array( 'services-business', 'Business Consulting & Services', 'Transformation, process, PMO, brand, growth', 'Business Consulting & Services' ),
+		array( 'services-consulting', 'Management & General Consulting', 'Strategy, organisation, governance, policy', 'Management & General Consulting' ),
+		array( 'services-capacity', 'Capacity Building & Training', 'Academies, bootcamps, leadership, certification', 'Capacity Building & Training' ),
+		array( 'services-agriculture', 'Agriculture & Agribusiness', 'Farms, agritech, agro-allied, Farmers Connect', 'Agriculture & Agribusiness' ),
+		array( 'services-health', 'Health & Digital Health', 'Health systems, data, financing, telehealth', 'Health & Digital Health' ),
+		array( 'services-social', 'Social Sector & Impact', 'Foundation programmes, CSR, NGO support', 'Social Sector & Impact' ),
 	);
 	return array(
 		'primary'        => array(
@@ -82,7 +92,7 @@ function cx_default_menus() {
 				array( 'contact', 'Contact Us', 'Offices, phone and enquiry form' ),
 			) ),
 			array( 'group', 'The Group', '', array_map( function ( $x ) { return array( $x[0], $x[1], $x[2] ); }, $g ) ),
-			array( 'services', 'Services' ),
+			array( 'services', 'Services', '', array_merge( array( array( 'services', 'All services', 'Our seven service areas at a glance' ) ), array_map( function ( $x ) { return array( $x[0], $x[1], $x[2] ); }, $sv ) ) ),
 			array( 'industries', 'Industries' ),
 			array( 'work', 'Work' ),
 			array( 'insights', 'Insights' ),
@@ -91,7 +101,7 @@ function cx_default_menus() {
 			array( 'index', 'Home' ),
 			array( 'about', 'About', '', array( array( 'history', 'Our History' ), array( 'advantages', 'Unique Advantages' ), array( 'methodology', 'Methodology' ), array( 'partners', 'Partners' ), array( 'chairman', "Chairman's Desk" ), array( 'contact', 'Contact Us' ) ) ),
 			array( 'group', 'The Group', '', array_map( function ( $x ) { return array( $x[0], $x[3] ); }, $g ) ),
-			array( 'services', 'Services' ),
+			array( 'services', 'Services', '', array_map( function ( $x ) { return array( $x[0], $x[3] ); }, $sv ) ),
 			array( 'industries', 'Industries' ),
 			array( 'work', 'Our Work' ),
 			array( 'insights', 'Insights' ),
@@ -106,6 +116,8 @@ function cx_default_menus() {
 			array( 'partners', 'Our partners' ),
 			array( 'chairman', "From the Chairman's Desk" ),
 			array( 'services', 'Services' ),
+			array( 'services-agriculture', 'Agriculture' ),
+			array( 'services-health', 'Health' ),
 			array( 'industries', 'Industries' ),
 			array( 'work', 'Our work' ),
 			array( 'insights', 'Insights' ),
@@ -149,7 +161,7 @@ function cx_menu( $location, $mode ) {
 		$t = esc_html( $it->title );
 		if ( 'desktop' === $mode ) {
 			if ( $kids ) {
-				$html .= '    <div class="dd">' . "\n      " . $a( $it, $t . ' ' . $chev, 'dd-top' ) . "\n      <div class=\"dd-panel\">\n";
+				$html .= '    <div class="dd">' . "\n      " . $a( $it, $t . ' ' . $chev, 'dd-top' ) . "\n      <div class=\"dd-panel" . ( count( $kids ) > 7 ? ' dd-mega' : '' ) . "\">\n";
 				foreach ( $kids as $k ) {
 					$html .= '        ' . $a( $k, '<b>' . esc_html( $k->title ) . '</b>' . ( $k->description ? '<small>' . esc_html( $k->description ) . '</small>' : '' ) ) . "\n";
 				}

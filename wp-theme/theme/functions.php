@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CX_VERSION', '1.1.0' );
+define( 'CX_VERSION', '1.2.0' );
 define( 'CX_DIR', get_template_directory() );
 
 require CX_DIR . '/inc/fields.php';
@@ -67,3 +67,18 @@ add_filter( 'script_loader_tag', function ( $tag, $handle ) {
 // No emoji script: it fights with the site's own type.
 remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 remove_action( 'wp_print_styles', 'print_emoji_styles' );
+
+// Titles read "Page | CovXess Group", like the static site, and never repeat the site name.
+add_filter( 'document_title_separator', function () {
+	return '|';
+} );
+add_filter( 'document_title_parts', function ( $parts ) {
+	$site = $parts['site'] ?? get_bloginfo( 'name' );
+	if ( isset( $parts['tagline'] ) && 0 === strcasecmp( trim( $parts['tagline'] ), trim( $site ) ) ) {
+		unset( $parts['tagline'] );
+	}
+	if ( isset( $parts['title'], $parts['site'] ) && false !== stripos( $parts['title'], $parts['site'] ) ) {
+		unset( $parts['site'] );
+	}
+	return $parts;
+} );
