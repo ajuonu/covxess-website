@@ -13,6 +13,9 @@ const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const gl = webglOK();
 document.documentElement.classList.add('js');
 const PAGE = document.body.dataset.page || 'index';
+// Set by the WordPress theme; absent on the static build.
+const WP = window.CX_WP || null;
+const samePath = (u) => u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '');
 $$('.yr').forEach((e) => { e.textContent = new Date().getFullYear(); });
 const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 
@@ -87,10 +90,17 @@ function initTransitions() {
     const a = e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
     const href = a.getAttribute('href');
-    if (!/^[\w-]+\.html(#.*)?$/.test(href)) return;
-    const [file, hash] = href.split('#');
-    const here = location.pathname.split('/').pop() || 'index.html';
-    if (file === here && hash) return; // same-page anchor: smooth scroll handles it
+    if (WP) {
+      // internal WordPress page: same origin, not admin, not a file download
+      let u; try { u = new URL(a.href); } catch (err) { return; }
+      if (u.origin !== location.origin || /\/wp-(admin|login)|\.\w{2,5}$/.test(u.pathname) || a.hasAttribute('download')) return;
+      if (samePath(u) && u.hash) return;
+    } else {
+      if (!/^[\w-]+\.html(#.*)?$/.test(href)) return;
+      const [file, hash] = href.split('#');
+      const here = location.pathname.split('/').pop() || 'index.html';
+      if (file === here && hash) return; // same-page anchor: smooth scroll handles it
+    }
     e.preventDefault();
     closeMenu();
     if (reduced) { location.href = href; return; }
@@ -111,7 +121,10 @@ function initScroll() {
   const here = location.pathname.split('/').pop() || 'index.html';
   $$('a[href*="#"]').forEach((a) => a.addEventListener('click', (e) => {
     let id = a.getAttribute('href');
-    if (!id.startsWith('#')) { const [f, h] = id.split('#'); if (f !== here || !h) return; id = '#' + h; }
+    if (!id.startsWith('#')) {
+      if (WP) { let u; try { u = new URL(a.href); } catch (err) { return; } if (!samePath(u) || !u.hash) return; id = u.hash; }
+      else { const [f, h] = id.split('#'); if (f !== here || !h) return; id = '#' + h; }
+    }
     if (id.length < 2 && id !== '#') return;
     const el = id === '#top' || id === '#' ? 0 : $(id);
     if (el === null) return;
@@ -322,6 +335,22 @@ function initForm() {
     });
     if (!ok) { note.className = 'form-note bad'; note.textContent = 'Please add your name, a valid work email and a short note about your project.'; return; }
     const d = new FormData(form);
+    if (WP && WP.ajax) {
+      // WordPress: the theme emails the enquiry and keeps a copy under Enquiries.
+      d.set('needs', d.getAll('need').join(', ')); d.append('action', 'cx_contact'); d.append('_cx', WP.nonce);
+      const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+      note.className = 'form-note'; note.textContent = 'Sending…';
+      fetch(WP.ajax, { method: 'POST', body: d, credentials: 'same-origin' })
+        .then((r) => r.json())
+        .then((r) => {
+          note.className = 'form-note ' + (r.success ? 'ok' : 'bad');
+          note.textContent = (r.data && r.data.message) || (r.success ? 'Thank you. We will be in touch shortly.' : 'Sorry, something went wrong. Please email info@covxess.com.');
+          if (r.success) form.reset();
+        })
+        .catch(() => { note.className = 'form-note bad'; note.textContent = 'Sorry, we could not send that. Please email info@covxess.com directly.'; })
+        .finally(() => { btn.disabled = false; });
+      return;
+    }
     const needs = d.getAll('need').join(', ') || 'Not specified';
     const body = `Name: ${d.get('name')}\nOrganisation: ${d.get('org') || '-'}\nEmail: ${d.get('email')}\nInterested in: ${needs}\n\n${d.get('message')}`;
     const href = `mailto:info@covxess.com?subject=${encodeURIComponent('Project enquiry from ' + d.get('name'))}&body=${encodeURIComponent(body)}`;
@@ -335,10 +364,10 @@ function initForm() {
 function initPWA() {
   try {
     if ('serviceWorker' in navigator && window.isSecureContext && window.top === window.self && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register(WP ? WP.sw : 'sw.js', WP ? { scope: WP.home } : undefined).catch(() => {});
     }
   } catch (e) { /* sandboxed preview */ }
-  let deferred = null; const btn = $('#install-btn');
+  let deferred = null; const btn = $('#install-btn'); if (!btn) return;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
   btn.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; btn.hidden = true; });
 }
